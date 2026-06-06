@@ -1,0 +1,30 @@
+{
+  "elements": {
+    "anvil_icon": {
+      "type": "clickpoint:image",
+      "x": 50,
+      "y": 50,
+      "width": 32,
+      "height": 32,
+      "texture": "minecraft:textures/gui/container/anvil.png"
+    },
+    "welcome_label": {
+      "type": "clickpoint:text",
+      "x": 100,
+      "y": 20,
+      "text": "Hello ClickPoint!",
+      "color": 16777215,
+      "shadow": true,
+      "scale": 1.0
+    },
+    "icon_only_button": {
+      "type": "clickpoint:button",
+      "x": 10,
+      "y": 10,
+      "width": 20,
+      "height": 20,
+      "texture": "minecraft:textures/item/apple.png",
+      "command": "say I am an apple button!"
+    }
+  }
+}

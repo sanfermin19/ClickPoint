@@ -1,0 +1,8 @@
+{
+  "type": "clickpoint:image",
+  "x": 50,
+  "y": 50,
+  "width": 128,
+  "height": 64,
+  "texture": "minecraft:textures/block/acacia_planks.png"
+}

@@ -1,0 +1,9 @@
+{
+  "type": "clickpoint:text",
+  "x": 100,
+  "y": 20,
+  "text": "Welcome to the Server!",
+  "color": 16777215,
+  "shadow": true,
+  "scale": 1.0
+}

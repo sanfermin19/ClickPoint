@@ -14,6 +14,20 @@ tasks.named('wrapper', Wrapper).configure {
     distributionType = Wrapper.DistributionType.BIN
 }
 
+tasks.named('jar', Jar) {
+    // Other configurations (manifest, etc.) might be here...
+
+    // 1. Exclude test textures/GIFs
+    exclude("assets/clickpoint/textures/test/**")
+
+    // 2. Exclude test layouts and element templates
+    exclude("data/clickpoint/layouts/test/**")
+    exclude("data/clickpoint/elements/test/**")
+
+    // 3. (Optional) If you have any test JSON files at the root of layouts
+    exclude("data/clickpoint/layouts/debug_*.json")
+}
+
 version = mod_version
 group = mod_group_id
 

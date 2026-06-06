@@ -1,0 +1,45 @@
+{
+  "elements": {
+    "center_line": {
+      "type": "clickpoint:text",
+      "x": 205,
+      "y": 35,
+      "text": "|\n|\n|\n|\n|\n|\n|\n|",
+      "color": 8421504
+    },
+    "right_paddle": {
+      "type": "clickpoint:image",
+      "texture": "minecraft:textures/block/oak_planks.png",
+      "x": 350,
+      "y": 110,
+      "width": 10,
+      "height": 40
+    },
+    "pong_ball": {
+      "type": "clickpoint:image",
+      "texture": "minecraft:textures/block/oak_planks.png",
+      "x": 75,
+      "y": 120,
+      "width": 16,
+      "height": 16,
+      "keyframes": [
+        { "tick": 0,   "x": 75,  "y": 120 },
+        { "tick": 20,  "x": 200, "y": 50  },
+        { "tick": 40,  "x": 345, "y": 130 },
+        { "tick": 60,  "x": 200, "y": 190 },
+        { "tick": 80,  "x": 75,  "y": 120 }
+      ]
+    },
+    "player_paddle": {
+      "type": "clickpoint:image",
+      "texture": "minecraft:textures/block/oak_planks.png",
+      "x": 60,
+      "y": 110,
+      "width": 10,
+      "height": 40,
+      "controllable": true,
+      "focused": true,
+      "moveSpeed": 10.0
+    }
+  }
+}
