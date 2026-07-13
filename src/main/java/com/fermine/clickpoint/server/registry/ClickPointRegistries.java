@@ -14,7 +14,7 @@ public class ClickPointRegistries {
     public static final String MODID = "clickpoint";
 
     public static final ResourceKey<Registry<MapCodec<? extends IClickPointElement>>> UI_ELEMENT_KEY =
-            ResourceKey.createRegistryKey(ResourceLocation.fromNamespaceAndPath(MODID, "ui_elements"));
+            ResourceKey.createRegistryKey(ResourceLocation.fromNamespaceAndPath(MODID, "elements"));
 
     public static final DeferredRegister<MapCodec<? extends IClickPointElement>> ELEMENT_TYPES =
             DeferredRegister.create(UI_ELEMENT_KEY, MODID);
@@ -22,16 +22,15 @@ public class ClickPointRegistries {
     public static final Registry<MapCodec<? extends IClickPointElement>> REGISTRY =
             ELEMENT_TYPES.makeRegistry(builder -> new RegistryBuilder<>(UI_ELEMENT_KEY));
 
-    // --- REGISTER THE IMAGE ELEMENT HERE ---
     public static final DeferredHolder<MapCodec<? extends IClickPointElement>, MapCodec<ImageElement>> IMAGE =
             ELEMENT_TYPES.register("image", () -> ImageElement.CODEC);
 
     public static final DeferredHolder<MapCodec<? extends IClickPointElement>, MapCodec<TextElement>> TEXT =
             ELEMENT_TYPES.register("text", () -> TextElement.CODEC);
 
-    public static final DeferredHolder<MapCodec<? extends IClickPointElement>, MapCodec<SpriteElement>> SPRITE =
-            ELEMENT_TYPES.register("sprite", () -> SpriteElement.CODEC);
-
     public static final DeferredHolder<MapCodec<? extends IClickPointElement>, MapCodec<GifElement>> GIF =
             ELEMENT_TYPES.register("gif", () -> GifElement.CODEC);
+
+    public static final DeferredHolder<MapCodec<? extends IClickPointElement>, MapCodec<PoolElement>> POOL =
+            ELEMENT_TYPES.register("pool", () -> PoolElement.CODEC);
 }

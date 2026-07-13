@@ -1,0 +1,17 @@
+{
+  "elements": {
+    "random_anime_clip": {
+      "type": "clickpoint:pool",
+      "pool_id": "clickpoint:demon_pool"
+    },
+    "apple_button": {
+      "type": "clickpoint:button",
+      "x": 10,
+      "y": 10,
+      "width": 20,
+      "height": 20,
+      "texture": "minecraft:textures/item/apple.png",
+      "command": "say I am an apple button!"
+    }
+  }
+}

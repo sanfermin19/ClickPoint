@@ -4,8 +4,8 @@ import com.fermine.clickpoint.client.animation.Keyframe;
 import com.fermine.clickpoint.client.elements.utils.BaseElement;
 import com.fermine.clickpoint.client.elements.utils.IClickPointElement;
 import com.fermine.clickpoint.server.registry.ClickPointRegistries;
-import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
+import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.gui.GuiGraphics;
@@ -49,12 +49,13 @@ public class ImageElement extends BaseElement {
         if (state.rotation() != 0) {
             guiGraphics.pose().mulPose(com.mojang.math.Axis.ZP.rotationDegrees(state.rotation()));
         }
-        if (state.scale() != 1.0f) {
-            guiGraphics.pose().scale(state.scale(), state.scale(), 1.0f);
+
+        if (state.scaleX() != 1.0f || state.scaleY() != 1.0f) {
+            guiGraphics.pose().scale(state.scaleX(), state.scaleY(), 1.0f);
         }
 
         guiGraphics.pose().translate(-pivotX, -pivotY, 0);
-        guiGraphics.blit(this.texture, 0, 0, 0, 0, this.width, this.height, 256, 256);
+        guiGraphics.blit(this.getActiveTexture(), 0, 0, 0, 0, this.width, this.height, this.width, this.height);
         guiGraphics.pose().popPose();
     }
 

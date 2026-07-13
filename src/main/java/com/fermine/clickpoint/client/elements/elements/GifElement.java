@@ -5,7 +5,6 @@ import com.fermine.clickpoint.client.elements.utils.BaseElement;
 import com.fermine.clickpoint.client.elements.utils.IClickPointElement;
 import com.fermine.clickpoint.client.utils.GifManager;
 import com.fermine.clickpoint.server.registry.ClickPointRegistries;
-import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
@@ -13,10 +12,12 @@ import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.resources.ResourceLocation;
+import org.jetbrains.annotations.NotNull;
 
 import java.util.List;
 
 public class GifElement extends BaseElement {
+    private final int frameSpeed;
 
     public static final MapCodec<GifElement> CODEC = RecordCodecBuilder.mapCodec(inst -> inst.group(
             Codec.INT.fieldOf("x").forGetter(BaseElement::getX),
@@ -25,24 +26,27 @@ public class GifElement extends BaseElement {
             Codec.INT.fieldOf("height").forGetter(BaseElement::getHeight),
             ResourceLocation.CODEC.fieldOf("texture").forGetter(BaseElement::getTexture),
             Keyframe.CODEC.listOf().optionalFieldOf("keyframes", List.of()).forGetter(BaseElement::getKeyframes),
-            Codec.STRING.optionalFieldOf("command", "").forGetter(BaseElement::getCommand)
+            Codec.STRING.optionalFieldOf("command", "").forGetter(BaseElement::getCommand),
+            Codec.INT.optionalFieldOf("speed", 1).forGetter(e -> e.frameSpeed)
     ).apply(inst, GifElement::new));
 
-    public GifElement(int x, int y, int width, int height, ResourceLocation texture, List<Keyframe> keyframes, String command) {
+    public GifElement(int x, int y, int width, int height, ResourceLocation texture, List<Keyframe> keyframes, String command, int frameSpeed) {
         super(x, y, width, height, texture);
         this.keyframes.addAll(keyframes);
         this.command = command;
+        this.frameSpeed = frameSpeed;
     }
 
     protected GifElement(GifElement other) {
         super(other);
+        this.frameSpeed = other.frameSpeed;
     }
 
     @Override
-    public void render(GuiGraphics guiGraphics, int mouseX, int mouseY, DeltaTracker deltaTracker) {
-        GifManager.GifContainer gif = GifManager.getOrLoadGif(this.texture);
+    public void render(@NotNull GuiGraphics guiGraphics, int mouseX, int mouseY, DeltaTracker deltaTracker) {
+        GifManager.FrameContainer gif = GifManager.getOrLoadGif(this.getActiveTexture());
 
-        if (gif == null || gif.frames().isEmpty()) return;
+        if (gif == null || gif.frameCount() <= 0) return;
 
         AnimationState state = getAnimationState(deltaTracker.getGameTimeDeltaTicks());
 
@@ -50,48 +54,49 @@ public class GifElement extends BaseElement {
                 ? Minecraft.getInstance().level.getGameTime()
                 : System.currentTimeMillis() / 50L;
 
-        // Loop through frames based on the total count stored inside your record
-        // Default tick speed per frame (e.g., 2 ticks per frame = 10 frames per second)
-        int frameSpeed = 2;
-        int currentFrame = (int) ((gameTime / frameSpeed) % gif.frameCount());
+        int speed = this.frameSpeed <= 0 ? 1 : this.frameSpeed;
+        int currentFrameIndex = (int) ((gameTime / speed) % gif.frameCount());
 
-        // Defensive bounds check in case index math goes out of sync
-        if (currentFrame >= gif.frames().size()) {
-            currentFrame = 0;
-        }
-
-        ResourceLocation currentTex = gif.frames().get(currentFrame);
+        // Grab the precise standalone frame texture location
+        ResourceLocation activeFrameTexture = gif.frameLocations().get(currentFrameIndex);
 
         guiGraphics.pose().pushPose();
-        guiGraphics.pose().translate(state.x(), state.y(), 0);
+        guiGraphics.pose().translate((float) state.x(), (float) state.y(), 0.0F);
 
-        float pivotX = this.width / 2f;
-        float pivotY = this.height / 2f;
-        guiGraphics.pose().translate(pivotX, pivotY, 0);
+        float pivotX = this.width / 2.0F;
+        float pivotY = this.height / 2.0F;
+        guiGraphics.pose().translate(pivotX, pivotY, 0.0F);
 
-        if (state.rotation() != 0) {
+        if (state.rotation() != 0.0F) {
             guiGraphics.pose().mulPose(com.mojang.math.Axis.ZP.rotationDegrees(state.rotation()));
         }
-        if (state.scale() != 1.0f) {
-            guiGraphics.pose().scale(state.scale(), state.scale(), 1.0f);
+
+        if (state.scaleX() != 1.0F || state.scaleY() != 1.0F) {
+            guiGraphics.pose().scale(state.scaleX(), state.scaleY(), 1.0F);
         }
 
-        guiGraphics.pose().translate(-pivotX, -pivotY, 0);
+        guiGraphics.pose().translate(-pivotX, -pivotY, 0.0F);
 
-        RenderSystem.enableBlend();
-        RenderSystem.defaultBlendFunc();
-        guiGraphics.blit(currentTex, 0, 0, 0, 0, this.width, this.height, this.width, this.height);
+        // Blit the whole standalone active frame texture directly (U=0, V=0)
+        guiGraphics.blit(
+                activeFrameTexture,
+                0, 0,
+                0.0F, 0.0F,
+                this.width, this.height,
+                this.width, this.height
+        );
+
         guiGraphics.pose().popPose();
     }
 
     @Override
-    public IClickPointElement copy() {
+    public @NotNull IClickPointElement copy() {
         return new GifElement(this);
     }
 
     @Override
-    public MapCodec<? extends IClickPointElement> getTypeCodec() {
-        return ClickPointRegistries.GIF.get();
+    public @NotNull MapCodec<? extends IClickPointElement> getTypeCodec() {
+        return CODEC;
     }
 
     @Override

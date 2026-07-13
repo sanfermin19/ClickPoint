@@ -26,13 +26,11 @@ public class ElementLoader extends SimpleJsonResourceReloadListener {
     protected void apply(Map<ResourceLocation, JsonElement> objectMap, @NotNull ResourceManager rm, @NotNull ProfilerFiller pf) {
         UiRegistry.ELEMENTS.clear();
 
-        objectMap.forEach((location, json) -> {
-            IClickPointElement.codec().parse(JsonOps.INSTANCE, json)
-                    .resultOrPartial(err -> LOGGER.error("Failed to parse Element Template {}: {}", location, err))
-                    .ifPresent(element -> {
-                        UiRegistry.ELEMENTS.put(location, element);
-                        LOGGER.info("Loaded Element Template: {}", location);
-                    });
-        });
+        objectMap.forEach((location, json) -> IClickPointElement.codec().parse(JsonOps.INSTANCE, json)
+                .resultOrPartial(err -> LOGGER.error("[ClickPoint] Failed to parse Element Template {}: {}", location, err))
+                .ifPresent(element -> {
+                    UiRegistry.ELEMENTS.put(location, element);
+                    LOGGER.info("[ClickPoint] Loaded Element Template: {}", location);
+                }));
     }
 }

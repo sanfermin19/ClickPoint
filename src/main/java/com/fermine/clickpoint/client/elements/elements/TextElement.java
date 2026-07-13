@@ -18,15 +18,15 @@ public class TextElement extends BaseElement {
     public static final MapCodec<TextElement> CODEC = RecordCodecBuilder.mapCodec(inst -> inst.group(
             Codec.INT.fieldOf("x").forGetter(BaseElement::getX),
             Codec.INT.fieldOf("y").forGetter(BaseElement::getY),
-            Codec.STRING.fieldOf("text").forGetter(e -> e.text),
-            Codec.INT.fieldOf("color").forGetter(e -> e.color),
+            Codec.STRING.fieldOf("text").forGetter(TextElement::getText),
+            Codec.INT.fieldOf("color").forGetter(TextElement::getColor),
             Codec.BOOL.optionalFieldOf("shadow", true).forGetter(e -> e.shadow),
             Keyframe.CODEC.listOf().optionalFieldOf("keyframes", List.of()).forGetter(BaseElement::getKeyframes),
             Codec.STRING.optionalFieldOf("command", "").forGetter(BaseElement::getCommand)
     ).apply(inst, TextElement::new));
 
-    private final String text;
-    private final int color;
+    private String text;
+    private int color;
     private final boolean shadow;
 
     public TextElement(int x, int y, String text, int color, boolean shadow, List<Keyframe> keyframes, String command) {
@@ -59,14 +59,25 @@ public class TextElement extends BaseElement {
         if (state.rotation() != 0) {
             guiGraphics.pose().mulPose(com.mojang.math.Axis.ZP.rotationDegrees(state.rotation()));
         }
-        if (state.scale() != 1.0f) {
-            guiGraphics.pose().scale(state.scale(), state.scale(), 1.0f);
+
+        // Fix: Use separate horizontal and vertical multipliers for text squash/stretch
+        if (state.scaleX() != 1.0f || state.scaleY() != 1.0f) {
+            guiGraphics.pose().scale(state.scaleX(), state.scaleY(), 1.0f);
         }
 
         guiGraphics.pose().translate(-pivotX, -pivotY, 0);
         guiGraphics.drawString(Minecraft.getInstance().font, this.text, 0, 0, this.color, this.shadow);
         guiGraphics.pose().popPose();
     }
+
+    public String getText() { return this.text; }
+    public void setText(String newText) {
+        this.text = newText;
+        this.width = Minecraft.getInstance().font.width(newText);
+    }
+
+    public int getColor() { return this.color; }
+    public void setColor(int color) { this.color = color; }
 
     @Override
     public boolean isMouseOver(double mouseX, double mouseY) {

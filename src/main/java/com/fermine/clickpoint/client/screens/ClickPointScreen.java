@@ -20,6 +20,7 @@ public abstract class ClickPointScreen extends Screen {
         this.layoutId = layoutId;
     }
 
+    // Put this back! PlayScreen needs it to ingest layout configurations
     protected ClickPointScreen(ResourceLocation layoutId, Map<ResourceLocation, IClickPointElement> initialElements, Component title) {
         super(title);
         this.layoutId = layoutId;
@@ -40,7 +41,6 @@ public abstract class ClickPointScreen extends Screen {
 
     @Override
     public boolean mouseClicked(double mouseX, double mouseY, int button) {
-        // Fix: Query elements backwards (Top-most layers consume click input first)
         List<IClickPointElement> elementList = new ArrayList<>(elements.values());
         for (int i = elementList.size() - 1; i >= 0; i--) {
             IClickPointElement element = elementList.get(i);
@@ -50,23 +50,6 @@ public abstract class ClickPointScreen extends Screen {
         }
         return super.mouseClicked(mouseX, mouseY, button);
     }
-
-    @Override
-    public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
-        for (IClickPointElement element : elements.values()) {
-            if (element instanceof BaseElement be) {
-                if (be.isFocused() && be.isControllable()) {
-                    if (be.handleKeyPressed(keyCode, scanCode, modifiers)) {
-                        onControllableElementMoved(be);
-                        return true;
-                    }
-                }
-            }
-        }
-        return super.keyPressed(keyCode, scanCode, modifiers);
-    }
-
-    protected void onControllableElementMoved(BaseElement element) {}
 
     @Override
     public boolean isPauseScreen() {
@@ -84,6 +67,31 @@ public abstract class ClickPointScreen extends Screen {
             }
         }
         return null;
+    }
+
+    @SuppressWarnings("unused")
+    public boolean overrideElementTexture(ResourceLocation elementId, ResourceLocation newTexture) {
+        IClickPointElement element = this.elements.get(elementId);
+        if (element instanceof BaseElement base) {
+            base.overrideTexture(newTexture);
+            return true;
+        }
+        return false;
+    }
+
+    @SuppressWarnings("unused")
+    public boolean swapElement(ResourceLocation elementId, IClickPointElement newElement) {
+        if (this.elements.containsKey(elementId)) {
+            IClickPointElement old = this.elements.get(elementId);
+            newElement.setPosition(old.getX(), old.getY());
+
+            this.elements.put(elementId, newElement);
+            if (newElement instanceof BaseElement be) {
+                be.resetAnimation(0);
+            }
+            return true;
+        }
+        return false;
     }
 
     public Map<ResourceLocation, IClickPointElement> getElements() {

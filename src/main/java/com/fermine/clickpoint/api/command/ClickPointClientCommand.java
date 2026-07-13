@@ -1,11 +1,16 @@
 package com.fermine.clickpoint.api.command;
 
 import com.fermine.clickpoint.ClickPoint;
-import com.fermine.clickpoint.client.screens.EditorScreen;
-import com.fermine.clickpoint.client.screens.PlayScreen;
+import com.fermine.clickpoint.client.elements.elements.PoolElement;
+import com.fermine.clickpoint.client.elements.elements.TextElement;
+import com.fermine.clickpoint.client.elements.utils.BaseElement;
 import com.fermine.clickpoint.client.elements.utils.IClickPointElement;
 import com.fermine.clickpoint.client.layout.UiLayout;
 import com.fermine.clickpoint.client.layout.UiRegistry;
+import com.fermine.clickpoint.client.screens.ClickPointScreen;
+import com.fermine.clickpoint.client.screens.EditorScreen;
+import com.fermine.clickpoint.client.screens.PlayScreen;
+import com.mojang.brigadier.arguments.StringArgumentType;
 import net.minecraft.client.Minecraft;
 import net.minecraft.commands.Commands;
 import net.minecraft.commands.SharedSuggestionProvider;
@@ -40,11 +45,32 @@ public class ClickPointClientCommand {
                                     return 1;
                                 }))
                         )
+                        .then(Commands.literal("update")
+                                .then(Commands.argument("element_id", ResourceLocationArgument.id())
+                                        .then(Commands.literal("texture")
+                                                .then(Commands.argument("updated_texture", ResourceLocationArgument.id())
+                                                        .executes(context -> {
+                                                            ResourceLocation elementId = ResourceLocationArgument.getId(context, "element_id");
+                                                            ResourceLocation textureId = ResourceLocationArgument.getId(context, "updated_texture");
+                                                            return executeTextureUpdate(elementId, textureId);
+                                                        })
+                                                )
+                                        )
+                                        .then(Commands.literal("text")
+                                                .then(Commands.argument("updated_text", StringArgumentType.greedyString())
+                                                        .executes(context -> {
+                                                            ResourceLocation elementId = ResourceLocationArgument.getId(context, "element_id");
+                                                            String newText = StringArgumentType.getString(context, "updated_text");
+                                                            return executeTextUpdate(elementId, newText);
+                                                        })
+                                                )
+                                        )
+                                )
+                        )
         );
     }
 
     private static void openGui(ResourceLocation layoutId, boolean editMode) {
-        // 1. Pull the Layout from the Registry
         UiLayout layout = UiRegistry.SCENES.get(layoutId);
 
         if (layout == null) {
@@ -52,24 +78,54 @@ public class ClickPointClientCommand {
             return;
         }
 
-        // 2. Prepare the map for the Screen (Converting String keys to ResourceLocations)
         Map<ResourceLocation, IClickPointElement> activeElements = new LinkedHashMap<>();
-        layout.elements().forEach((name, element) -> {
+        layout.getClonedElements().forEach((name, element) -> {
             ResourceLocation elementId = ResourceLocation.fromNamespaceAndPath(layoutId.getNamespace(), name);
             activeElements.put(elementId, element);
         });
 
-        // 3. Thread-safe screen opening using clean object instantiation
         Minecraft.getInstance().tell(() -> {
             if (editMode) {
-                // Instantiating the editor directly copies registry data inside its new constructor setup
                 Minecraft.getInstance().setScreen(new EditorScreen(layoutId));
                 ClickPoint.LOGGER.info("Editor opened: {} ({} elements)", layoutId, activeElements.size());
             } else {
-                // Pass the local map cleanly to the PlayScreen constructor
                 Minecraft.getInstance().setScreen(new PlayScreen(layoutId, activeElements));
                 ClickPoint.LOGGER.info("PlayScreen opened: {}", layoutId);
             }
         });
+    }
+
+    private static int executeTextureUpdate(ResourceLocation elementId, ResourceLocation textureId) {
+        Minecraft mc = Minecraft.getInstance();
+        if (mc.screen instanceof ClickPointScreen screen) {
+            IClickPointElement element = screen.getElements().get(elementId);
+
+            if (element instanceof PoolElement pool) {
+                element = pool.getResolvedElement();
+            }
+
+            if (element instanceof BaseElement base) {
+                base.overrideTexture(textureId);
+                return 1;
+            }
+        }
+        return 0;
+    }
+
+    private static int executeTextUpdate(ResourceLocation elementId, String newText) {
+        Minecraft mc = Minecraft.getInstance();
+        if (mc.screen instanceof ClickPointScreen screen) {
+            IClickPointElement element = screen.getElements().get(elementId);
+
+            if (element instanceof PoolElement pool) {
+                element = pool.getResolvedElement();
+            }
+
+            if (element instanceof TextElement textElement) {
+                textElement.setText(newText);
+                return 1;
+            }
+        }
+        return 0;
     }
 }

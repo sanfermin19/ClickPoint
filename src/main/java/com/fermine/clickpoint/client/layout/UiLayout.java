@@ -12,11 +12,8 @@ public record UiLayout(Map<String, IClickPointElement> elements) {
     public static final Codec<UiLayout> CODEC = RecordCodecBuilder.create(inst -> inst.group(
             Codec.unboundedMap(Codec.STRING, IClickPointElement.codec())
                     .fieldOf("elements").forGetter(UiLayout::elements)
-    ).apply(inst, UiLayout::new));
+    ).apply(inst, map -> new UiLayout(new LinkedHashMap<>(map))));
 
-    /**
-     * Yields a pristine layout clone housing fully decoupled, unique sub-element class references.
-     */
     public Map<String, IClickPointElement> getClonedElements() {
         Map<String, IClickPointElement> freshMap = new LinkedHashMap<>();
         this.elements.forEach((key, element) -> freshMap.put(key, element.copy()));

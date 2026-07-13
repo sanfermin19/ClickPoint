@@ -37,13 +37,15 @@ public class EditorScreen extends ClickPointScreen {
     private int currentTick = 0;
     private final int maxTicks = 100;
 
+    @SuppressWarnings("unused")
     public int getCurrentTick() { return this.currentTick; }
+
+    @SuppressWarnings("unused")
     public boolean isPlaying() { return this.isPlaying; }
 
     public EditorScreen(ResourceLocation layoutId) {
         super(layoutId, Component.literal("ClickPoint Editor - " + layoutId.toString()));
 
-        // Populate the base element registry from the global registry system upon initialization
         UiLayout original = UiRegistry.SCENES.get(layoutId);
         if (original != null) {
             original.elements().forEach((id, element) ->
@@ -103,7 +105,6 @@ public class EditorScreen extends ClickPointScreen {
 
     @Override
     public void render(@NotNull GuiGraphics gui, int mouseX, int mouseY, float partialTick) {
-        // Skips custom keyboard layout intercept filtering logic but executes standard background rendering
         super.render(gui, mouseX, mouseY, partialTick);
 
         float visualTick = currentTick + (isPlaying ? partialTick : 0);
@@ -114,8 +115,9 @@ public class EditorScreen extends ClickPointScreen {
             int drawY = element.getY();
 
             if (element instanceof BaseElement be) {
-                drawX = be.getAnimatedX(visualTick);
-                drawY = be.getAnimatedY(visualTick);
+                BaseElement.AnimationState state = be.getAnimationState(visualTick);
+                drawX = (int) state.x();
+                drawY = (int) state.y();
             }
 
             element.render(gui, mouseX, mouseY, editorTracker);
@@ -174,14 +176,15 @@ public class EditorScreen extends ClickPointScreen {
 
             if (i < kfs.size() - 1) {
                 Keyframe nextKf = kfs.get(i + 1);
-                drawPathLine(gui, currentKf.x(), currentKf.y(), nextKf.x(), nextKf.y(), 0x4400FFFF);
+                drawPathLine(gui, currentKf.x(), currentKf.y(), nextKf.x(), nextKf.y());
             }
         }
     }
 
-    private void drawPathLine(GuiGraphics gui, int x1, int y1, int x2, int y2, int color) {
-        gui.fill(x1, y1, x2, y1 + 1, color);
-        gui.fill(x2, y1, x2 + 1, y2, color);
+    // Polished: Hardcoded the basic 0x4400FFFF translucent cyan path line directly
+    private void drawPathLine(GuiGraphics gui, int x1, int y1, int x2, int y2) {
+        gui.fill(x1, y1, x2, y1 + 1, 0x4400FFFF);
+        gui.fill(x2, y1, x2 + 1, y2, 0x4400FFFF);
     }
 
     private void resetToOriginal() {
@@ -220,8 +223,9 @@ public class EditorScreen extends ClickPointScreen {
                     this.draggedElement = element;
                     if (element instanceof BaseElement be) {
                         be.setDragging(true);
-                        this.dragOffsetX = mouseX - be.getAnimatedX(currentTick);
-                        this.dragOffsetY = mouseY - be.getAnimatedY(currentTick);
+                        BaseElement.AnimationState state = be.getAnimationState(currentTick);
+                        this.dragOffsetX = mouseX - state.x();
+                        this.dragOffsetY = mouseY - state.y();
                     }
                     return true;
                 }
@@ -241,7 +245,7 @@ public class EditorScreen extends ClickPointScreen {
 
             if (!isPlaying) {
                 be.getKeyframes().removeIf(k -> k.tick() == currentTick);
-                be.getKeyframes().add(new Keyframe(currentTick, newX, newY, 1.0f, 0.0f));
+                be.getKeyframes().add(new Keyframe(currentTick, newX, newY, 1.0f, 1.0f, 0.0f));
                 be.getKeyframes().sort(java.util.Comparator.comparingInt(Keyframe::tick));
             }
             return true;
@@ -265,6 +269,5 @@ public class EditorScreen extends ClickPointScreen {
         @Override public float getGameTimeDeltaTicks() { return delta; }
         @Override public float getRealtimeDeltaTicks() { return delta; }
         @Override public float getGameTimeDeltaPartialTick(boolean b) { return delta; }
-        public float getPausedTickDelta() { return 0; }
     }
 }

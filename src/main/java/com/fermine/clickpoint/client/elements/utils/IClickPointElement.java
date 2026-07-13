@@ -20,14 +20,7 @@ public interface IClickPointElement {
                 );
     }
 
-    /**
-     * Obtains the polymorphic MapCodec registered for this specific element variety.
-     */
     MapCodec<? extends IClickPointElement> getTypeCodec();
-
-    /**
-     * Identifies the uniquely assigned registry entry key identifier for logs/editor tracking.
-     */
     ResourceLocation getType();
 
     // Position and Sizing Accessors
@@ -38,17 +31,9 @@ public interface IClickPointElement {
     int getWidth();
     int getHeight();
 
-    /**
-     * Executes the element-specific drawing instructions safely isolated to the Client side.
-     */
     void render(GuiGraphics guiGraphics, int mouseX, int mouseY, DeltaTracker deltaTracker);
-
-    /**
-     * Creates a fully detached, isolated instance copy of this element to prevent global registry mutation.
-     */
     IClickPointElement copy();
 
-    // Default Interaction Handlers
     default boolean isMouseOver(double mouseX, double mouseY) {
         return mouseX >= getX() && mouseX < getX() + getWidth() &&
                 mouseY >= getY() && mouseY < getY() + getHeight();

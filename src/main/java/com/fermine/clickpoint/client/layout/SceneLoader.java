@@ -24,12 +24,10 @@ public class SceneLoader extends SimpleJsonResourceReloadListener {
         UiRegistry.SCENES.clear();
 
         objectMap.forEach((location, json) -> UiLayout.CODEC.parse(JsonOps.INSTANCE, json)
-                .resultOrPartial(err -> ClickPoint.LOGGER.error("Failed to parse {}: {}", location, err))
+                .resultOrPartial(err -> ClickPoint.LOGGER.error("[ClickPoint] Failed to parse Scene Layout {}: {}", location, err))
                 .ifPresent(layout -> {
-                    if (net.neoforged.fml.loading.FMLEnvironment.dist == net.neoforged.api.distmarker.Dist.CLIENT) {
-                        ClientLayoutProcessor.processSprites(layout);
-                    }
                     UiRegistry.SCENES.put(location, layout);
+                    ClickPoint.LOGGER.info("[ClickPoint] Loaded Scene Layout: {}", location);
                 }));
     }
 }
