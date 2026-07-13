@@ -1,0 +1,13 @@
+{
+  "elements": {
+    "icon_only_button": {
+      "type": "clickpoint:image",
+      "x": 10,
+      "y": 10,
+      "width": 20,
+      "height": 20,
+      "texture": "minecraft:textures/item/apple.png",
+      "command": "clickpoint update clickpoint:icon_only_button texture minecraft:textures/item/golden_apple.png"
+    }
+  }
+}
